@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S-BODY JAPAN</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600;800&family=Noto+Sans+JP:wght@300;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #E8E1D9;
+            --bg-muted: #DFD5C9;
+            --text-main: #4A3B32;
+            --accent: #7B8D62;
+            --white-glass: rgba(255, 255, 255, 0.4);
+            --border-glass: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Noto Sans JP', sans-serif;
+            font-feature-settings: "palt";
+            letter-spacing: 0.06em;
+            line-height: 1.8;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .en {
+            font-family: 'Inter', sans-serif;
+            font-feature-settings: normal;
+            letter-spacing: normal;
+        }
+
+        /* SVG Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Layout & Utilities */
+        .container {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 5vw;
+        }
+
+        .container-sm {
+            max-width: 800px;
+        }
+
+        .container-md {
+            max-width: 1000px;
+        }
+
+        section {
+            padding: 120px 0;
+        }
+
+        .text-center { text-align: center; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .font-light { font-weight: 300; }
+        .opacity-50 { opacity: 0.5; }
+        .opacity-60 { opacity: 0.6; }
+        .opacity-80 { opacity: 0.8; }
+        .opacity-90 { opacity: 0.9; }
+
+        .text-accent { color: var(--accent); }
+        .text-main { color: var(--text-main); }
+        .bg-muted { background-color: var(--bg-muted); }
+
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background-color: var(--accent);
+            color: white;
+            padding: 20px 48px;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 700;
+            box-shadow: 0 10px 25px -5px rgba(123, 141, 98, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            background-color: #6a7a53;
+            box-shadow: 0 20px 30px -10px rgba(123, 141, 98, 0.6);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 80px 0 40px;
+        }
+
+        .hero-text {
+            padding-top: 120px;
+        }
+
+        .hero-subtitle {
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 24px;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 5vw, 4.5rem);
+            line-height: 1.2;
+            margin-bottom: 40px;
+            letter-spacing: 0.02em;
+        }
+
+        .hero-desc {
+            font-size: 1.125rem;
+            margin-bottom: 48px;
+            max-width: 80%;
+            line-height: 2;
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            height: 600px;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(74, 59, 50, 0.1);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 32px;
+            font-style: italic;
+            color: rgba(74, 59, 50, 0.6);
+            font-size: 0.95rem;
+        }
+
+        /* Concept Section */
+        .section-title {
+            font-size: clamp(2rem, 4vw, 2.75rem);
+            line-height: 1.4;
+            margin-bottom: 48px;
+        }
+
+        .divider {
+            width: 48px;
+            height: 2px;
+            background-color: var(--accent);
+            margin: 0 auto 48px;
+            opacity: 0.5;
+        }
+
+        .concept p {
+            font-size: 1.125rem;
+            line-height: 2.2;
+        }
+
+        /* Price Section */
+        .card {
+            background: var(--white-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: 32px;
+            padding: 56px 48px;
+            box-shadow: 0 10px 30px -10px rgba(74, 59, 50, 0.05);
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+        }
+
+        .card-title {
+            font-size: 1.35rem;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            border-bottom: 1px solid rgba(74, 59, 50, 0.1);
+            font-size: 1.1rem;
+        }
+        
+        .price-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .price-row .en {
+            font-size: 1.35rem;
+        }
+
+        .options-box {
+            background-color: rgba(74, 59, 50, 0.03);
+            border-radius: 32px;
+            padding: 48px;
+            margin-top: 64px;
+        }
+
+        .options-title {
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .option-item {
+            text-align: center;
+            padding: 16px;
+        }
+
+        .option-item p:first-child {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-bottom: 8px;
+        }
+
+        .option-item p:last-child {
+            font-size: 1.25rem;
+        }
+
+        /* Access Section */
+        .info-row {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+            align-items: flex-start;
+        }
+
+        .info-row svg {
+            color: var(--accent);
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .info-text p:first-child {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .access-map-wrapper {
+            height: 500px;
+            border-radius: 40px;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 20px 40px -10px rgba(74, 59, 50, 0.08);
+        }
+        .access-map-wrapper .image-placeholder {
+            border-radius: 32px;
+        }
+
+        /* Sticky CTA Mobile */
+        .mobile-cta {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            background: linear-gradient(to top, var(--bg-primary) 50%, transparent);
+            z-index: 50;
+        }
+
+        .mobile-cta .btn {
+            width: 100%;
+        }
+
+        /* Footer */
+        footer {
+            padding: 48px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.5;
+        }
+
+        /* Animations */
+        .fade-in { opacity: 0; transition: opacity 1s ease-out, transform 1s ease-out; transform: translateY(30px); }
+        .fade-in.in-view { opacity: 1; transform: translateY(0); }
+        
+        .fade-scale { opacity: 0; transform: scale(0.95); transition: opacity 1.2s ease-out, transform 1.2s ease-out; }
+        .fade-scale.in-view { opacity: 1; transform: scale(1); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .grid-2 { gap: 40px; }
+            section { padding: 96px 0; }
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: 1fr; gap: 16px; }
+            .hero { padding-top: 120px; text-align: center; }
+            .hero-text { padding-top: 0; }
+            .hero-desc { max-width: 100%; margin: 0 auto 48px; }
+            .hero-title { font-size: 2.75rem; }
+            .hero-image-wrapper { height: 400px; }
+            .access .btn, .hero .btn { display: none; } /* Hidden on mobile to favor sticky CTA */
+            .mobile-cta { display: block; }
+            .card { padding: 40px 32px; }
+            .options-box { padding: 32px 24px; }
+            body { padding-bottom: 90px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Background -->
+    <svg id="particle-canvas" class="particle-svg"></svg>
+
+    <!-- 1. Hero Section -->
+    <header class="hero">
+        <div class="container grid-2">
+            <div class="fade-in hero-text">
+                <span class="en font-bold text-main hero-subtitle">S-BODY JAPAN</span>
+                <h1 class="hero-title font-bold">日本人に<br><span class="text-accent">反り腰</span>はいない</h1>
+                <p class="hero-desc opacity-80">解剖学的知見に基づき、あなたの身体の「本当の状態」を明らかにします。</p>
+                <a href="#" class="btn en">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                    <span>LINEでご予約・ご相談</span>
+                </a>
+            </div>
+            <div class="fade-scale">
+                <div class="hero-image-wrapper">
+                    <img src="./hero.png" alt="S-BODY JAPAN Hero Image" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Concept Section -->
+    <section class="concept text-center">
+        <div class="container container-sm fade-in">
+            <h2 class="section-title font-bold">もう無駄な通院は<br>終わりにしませんか？</h2>
+            <div class="divider"></div>
+            <p class="opacity-90">
+                私たちは、一時的な痛みの緩和ではなく、「なぜその不調が起きているのか」という根本原因に向き合います。<br>
+                確かな医療知識と解剖学的知見に基づき、あなたの身体を本来の正しい状態へと導き、不調を繰り返さない身体作りをサポートします。
+            </p>
+        </div>
+    </section>
+
+    <!-- 4. Price Section -->
+    <section class="price">
+        <div class="container container-md">
+            <div class="text-center fade-in">
+                <h2 class="section-title font-bold" style="margin-bottom: 8px;">施術メニュー・料金</h2>
+                <p class="en opacity-60 italic" style="margin-bottom: 64px;">Prices</p>
+            </div>
+            
+            <div class="grid-2 fade-in">
+                <div class="card">
+                    <h3 class="card-title font-bold">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-accent" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        通常メニュー
+                    </h3>
+                    <div class="price-row">
+                        <span class="opacity-80">初診料</span>
+                        <span class="en font-bold">¥14,000</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="opacity-80">再診料</span>
+                        <span class="en font-bold">¥6,600</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title font-bold">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-accent" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        側弯症改善コース
+                    </h3>
+                    <div class="price-row">
+                        <span class="opacity-80">初診料</span>
+                        <span class="en font-bold">¥14,000</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="opacity-80">大人</span>
+                        <span class="en font-bold">¥8,800</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="opacity-80">子ども</span>
+                        <span class="en font-bold">¥7,700</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="options-box fade-in">
+                <h3 class="options-title font-bold">オプションメニュー</h3>
+                <div class="grid-3">
+                    <div class="option-item">
+                        <p>筋肉リンパ調整</p>
+                        <p class="en font-bold">¥3,300</p>
+                    </div>
+                    <div class="option-item">
+                        <p>顔面頭蓋調整</p>
+                        <p class="en font-bold">¥3,300</p>
+                    </div>
+                    <div class="option-item">
+                        <p>画像検査</p>
+                        <p class="en font-bold">¥4,400</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Access Section -->
+    <section class="access bg-muted">
+        <div class="container grid-2 fade-in">
+            <div style="display: flex; flex-direction: column; height: 100%;">
+                <h2 class="en font-bold" style="font-size: 2.5rem; margin-bottom: 48px;">Access & Info</h2>
+                
+                <div class="info-row">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <div class="info-text">
+                        <p>住所</p>
+                        <p class="opacity-80" style="line-height: 1.8;">京都市中京区三条通柳馬場東入中之町19番地<br>ワタナベビル2F</p>
+                    </div>
+                </div>
+                
+                <div class="info-row">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <div class="info-text">
+                        <p>営業時間</p>
+                        <p class="opacity-80"><span class="en">10:00 - 20:00</span>(土曜日<span class="en">10:00 - 18:00</span>)</p>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <div class="info-text">
+                        <p>定休日</p>
+                        <p class="opacity-80">月曜日　水曜日　日曜日(隔週)</p>
+                    </div>
+                </div>
+
+                <div style="flex-grow: 1;"></div>
+                
+                <a href="#" class="btn en" style="width: max-content; margin-top: 48px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                    <span>LINEでご予約・ご相談</span>
+                </a>
+            </div>
+
+            <div class="fade-scale">
+                <div class="access-map-wrapper">
+                    <iframe src="https://maps.google.com/maps?q=S-BODY%20JAPAN%20京都市中京区三条通柳馬場東入中之町19番地&t=&z=16&ie=UTF8&iwloc=&output=embed" width="100%" height="100%" style="border:0; border-radius: 32px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p class="en">&copy; 2026 S-BODY JAPAN. All rights reserved.</p>
+    </footer>
+
+    <!-- 6. Sticky CTA (Mobile Only) -->
+    <div class="mobile-cta">
+        <a href="#" class="btn en">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            <span>LINEで予約する</span>
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Intersection Observer for simple Fade-in animation
+            const observerOptions = {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        // observer.unobserve(entry.target); // keep it dynamic if preferred, or unobserve for performance
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in, .fade-scale').forEach(el => observer.observe(el));
+
+            // 2. Background SVG Particle Animation
+            const svgNS = "http://www.w3.org/2000/svg";
+            const particleSvg = document.getElementById("particle-canvas");
+            
+            const numParticles = 25;
+            const particles = [];
+            const colors = ['#7B8D62', '#D97706']; // Accent (Green), Amber
+
+            // Initialize circles
+            for (let i = 0; i < numParticles; i++) {
+                const r = Math.random() * 1.5 + 1; // Radius 1px to 2.5px
+                const fill = colors[Math.floor(Math.random() * colors.length)];
+                const opacity = Math.random() * 0.2 + 0.3; // Opacity 0.3 to 0.5
+                
+                const circle = document.createElementNS(svgNS, "circle");
+                circle.setAttribute("r", r);
+                circle.setAttribute("fill", fill);
+                circle.setAttribute("opacity", opacity);
+                
+                particleSvg.appendChild(circle);
+                
+                particles.push({
+                    circle: circle,
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3
+                });
+            }
+
+            // Prepare connection lines group
+            const linesGroup = document.createElementNS(svgNS, "g");
+            particleSvg.insertBefore(linesGroup, particleSvg.firstChild);
+            const lines = [];
+
+            // Mouse interaction
+            let mouseX = -1000;
+            let mouseY = -1000;
+
+            window.addEventListener("mousemove", (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+            
+            window.addEventListener("mouseout", () => {
+                mouseX = -1000;
+                mouseY = -1000;
+            });
+
+            // Resizing
+            function resizeContainer() {
+                particleSvg.setAttribute("width", window.innerWidth);
+                particleSvg.setAttribute("height", window.innerHeight);
+            }
+            window.addEventListener("resize", resizeContainer);
+            resizeContainer();
+
+            // Animation Loop
+            function animate() {
+                // Update particles
+                particles.forEach(p => {
+                    // Interaction: Pull gently towards mouse
+                    const dx = mouseX - p.x;
+                    const dy = mouseY - p.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (dist < 150 && dist > 0) {
+                        p.vx += (dx / dist) * 0.015;
+                        p.vy += (dy / dist) * 0.015;
+                    }
+
+                    // Apply velocities
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // Apply gentle friction
+                    p.vx *= 0.985;
+                    p.vy *= 0.985;
+
+                    // Add slight random motion to prevent dead stop
+                    p.vx += (Math.random() - 0.5) * 0.01;
+                    p.vy += (Math.random() - 0.5) * 0.01;
+
+                    // Speed limit
+                    const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    if (speed > 1.2) {
+                        p.vx = (p.vx / speed) * 1.2;
+                        p.vy = (p.vy / speed) * 1.2;
+                    }
+
+                    // Wrap edges
+                    if (p.x < 0) p.x += window.innerWidth;
+                    if (p.x > window.innerWidth) p.x -= window.innerWidth;
+                    if (p.y < 0) p.y += window.innerHeight;
+                    if (p.y > window.innerHeight) p.y -= window.innerHeight;
+
+                    p.circle.setAttribute("cx", p.x);
+                    p.circle.setAttribute("cy", p.y);
+                });
+
+                // Update drawn lines
+                let lineIndex = 0;
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p1 = particles[i];
+                        const p2 = particles[j];
+                        
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        // Connect within 150px
+                        if (dist < 150) {
+                            let line;
+                            if (lineIndex < lines.length) {
+                                line = lines[lineIndex];
+                                line.setAttribute("display", "block");
+                            } else {
+                                line = document.createElementNS(svgNS, "line");
+                                line.setAttribute("stroke", "#7B8D62"); // accent color
+                                line.setAttribute("stroke-width", "0.5");
+                                line.setAttribute("opacity", "0.12");
+                                linesGroup.appendChild(line);
+                                lines.push(line);
+                            }
+                            line.setAttribute("x1", p1.x);
+                            line.setAttribute("y1", p1.y);
+                            line.setAttribute("x2", p2.x);
+                            line.setAttribute("y2", p2.y);
+                            lineIndex++;
+                        }
+                    }
+                }
+
+                // Hide unused pre-allocated lines
+                for (let i = lineIndex; i < lines.length; i++) {
+                    lines[i].setAttribute("display", "none");
+                }
+
+                requestAnimationFrame(animate);
+            }
+            animate();
+        });
+    </script>
+</body>
+</html>
